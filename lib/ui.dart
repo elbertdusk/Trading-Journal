@@ -426,19 +426,78 @@ void message(BuildContext c, Object text) {
     String s => s,
     _ => 'Tidak berhasil. Periksa data atau izin perangkat, lalu coba lagi.',
   };
-  ScaffoldMessenger.of(c)
-    ..hideCurrentSnackBar()
-    ..showSnackBar(
-      SnackBar(
-        content: Text(label),
-        behavior: SnackBarBehavior.floating,
-        margin: const EdgeInsets.fromLTRB(16, 0, 16, 108),
+  final overlay = Overlay.of(c, rootOverlay: true);
+  late final OverlayEntry entry;
+  entry = OverlayEntry(
+    builder: (context) => _Toast(label, () {
+      entry.remove();
+      entry.dispose();
+    }),
+  );
+  overlay.insert(entry);
+}
+
+class _Toast extends StatefulWidget {
+  const _Toast(this.label, this.remove);
+  final String label;
+  final VoidCallback remove;
+  @override
+  State<_Toast> createState() => _ToastState();
+}
+
+class _ToastState extends State<_Toast> with SingleTickerProviderStateMixin {
+  late final fade = AnimationController(
+    vsync: this,
+    duration: enter,
+    reverseDuration: leave,
+  );
+  late final Timer timer;
+  @override
+  void initState() {
+    super.initState();
+    fade.forward();
+    timer = Timer(const Duration(seconds: 3), () async {
+      await fade.reverse();
+      if (mounted) {
+        widget.remove();
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    timer.cancel();
+    fade.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Positioned(
+    left: 20,
+    right: 20,
+    top: MediaQuery.paddingOf(context).top + 14,
+    child: IgnorePointer(
+      child: FadeTransition(
+        opacity: fade,
+        child: Semantics(
+          liveRegion: true,
+          child: Material(
+            color: ink,
+            borderRadius: BorderRadius.circular(18),
+            elevation: 4,
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Text(
+                widget.label,
+                textAlign: TextAlign.center,
+                style: const TextStyle(color: Colors.white),
+              ),
+            ),
+          ),
+        ),
       ),
-      snackBarAnimationStyle: AnimationStyle(
-        duration: motion(c),
-        reverseDuration: leave,
-      ),
-    );
+    ),
+  );
 }
 
 Future<void> attempt(BuildContext c, Future<void> Function() action) async {
