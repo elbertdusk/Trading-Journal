@@ -165,104 +165,116 @@ class _ShellState extends ConsumerState<Shell> with WidgetsBindingObserver {
       const Statistics(),
       const ProfilePage(),
     ];
-    return GlassScaffold(
-      contentAwareBrightness: true,
-      backgroundColor: paper,
-      edgeFade: false,
-      resizeToAvoidBottomInset: true,
-      body: AnimatedSwitcher(
-        duration: motion(c),
-        reverseDuration: leave,
-        layoutBuilder: (current, previous) => Stack(
-          fit: StackFit.expand,
-          children: [
-            for (final old in previous)
-              HeroMode(enabled: false, child: IgnorePointer(child: old)),
-            ?current,
-          ],
+    return Material(
+      type: MaterialType.transparency,
+      child: GlassScaffold(
+        contentAwareBrightness: true,
+        backgroundColor: paper,
+        edgeFade: false,
+        resizeToAvoidBottomInset: true,
+        body: AnimatedSwitcher(
+          duration: motion(c),
+          reverseDuration: leave,
+          layoutBuilder: (current, previous) => Stack(
+            fit: StackFit.expand,
+            children: [
+              for (final old in previous)
+                HeroMode(enabled: false, child: IgnorePointer(child: old)),
+              ?current,
+            ],
+          ),
+          child: pages[index],
         ),
-        child: pages[index],
-      ),
-      bottomBar: MediaQuery.viewInsetsOf(c).bottom > 0
-          ? const SizedBox.shrink()
-          : SafeArea(
-              top: false,
-              minimum: const EdgeInsets.fromLTRB(14, 0, 14, 14),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: GlassTabBar.bottom(
-                      tabs: const [
-                        GlassTab(
-                          icon: Icon(CupertinoIcons.house),
-                          activeIcon: Icon(CupertinoIcons.house_fill),
-                          label: 'Home',
-                        ),
-                        GlassTab(
-                          icon: Icon(CupertinoIcons.clock),
-                          label: 'Riwayat',
-                        ),
-                        GlassTab(
-                          icon: Icon(CupertinoIcons.chart_bar),
-                          label: 'Statistik',
-                        ),
-                        GlassTab(
-                          icon: Icon(CupertinoIcons.person),
-                          label: 'Profil',
-                        ),
-                      ],
-                      selectedIndex: index,
-                      onTabSelected: tab,
-                      adaptiveBrightness: true,
-                      verticalPadding: 0,
-                      horizontalPadding: 0,
-                      iconSize: 21,
-                      labelFontSize: 10,
-                      selectedIconColor: blue,
-                      selectedLabelColor: blue,
-                      unselectedIconColor: ink,
-                      unselectedLabelColor: ink,
-                      quality: simple ? GlassQuality.minimal : null,
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  GlassMorphTrigger(
-                    builder: (context, anchor) => DecoratedBox(
-                      decoration: const BoxDecoration(
-                        shape: BoxShape.circle,
-                        gradient: LinearGradient(
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                          colors: [
-                            Color(0xff659fff),
-                            Color(0xff135aec),
-                            Color(0xff082a93),
-                          ],
-                        ),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Color(0x44205be0),
-                            offset: Offset(0, 6),
-                            blurRadius: 16,
+        bottomBar: MediaQuery.viewInsetsOf(c).bottom > 0
+            ? const SizedBox.shrink()
+            : SafeArea(
+                top: false,
+                minimum: const EdgeInsets.fromLTRB(14, 0, 14, 14),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: GlassTabBar.bottom(
+                        tabs: const [
+                          GlassTab(
+                            icon: Icon(CupertinoIcons.house),
+                            activeIcon: Icon(CupertinoIcons.house_fill),
+                            label: 'Home',
+                          ),
+                          GlassTab(
+                            icon: Icon(CupertinoIcons.clock),
+                            label: 'Riwayat',
+                          ),
+                          GlassTab(
+                            icon: Icon(CupertinoIcons.chart_bar),
+                            label: 'Statistik',
+                          ),
+                          GlassTab(
+                            icon: Icon(CupertinoIcons.person),
+                            label: 'Profil',
                           ),
                         ],
-                      ),
-                      child: GlassButton(
-                        icon: const Icon(
-                          CupertinoIcons.plus,
-                          size: 28,
-                          color: Colors.white,
+                        selectedIndex: index,
+                        onTabSelected: tab,
+                        adaptiveBrightness: true,
+                        verticalPadding: 0,
+                        horizontalPadding: 0,
+                        iconSize: 21,
+                        labelFontSize: 10,
+                        selectedLabelStyle: const TextStyle(
+                          fontFamily: 'Roboto',
+                          fontSize: 10,
+                          fontWeight: FontWeight.w600,
                         ),
-                        label: 'Tambah trade',
-                        width: 60,
-                        height: 60,
-                        onTap: () => newTrade(context, store, anchor),
+                        unselectedLabelStyle: const TextStyle(
+                          fontFamily: 'Roboto',
+                          fontSize: 10,
+                        ),
+                        selectedIconColor: blue,
+                        selectedLabelColor: blue,
+                        unselectedIconColor: ink,
+                        unselectedLabelColor: ink,
+                        quality: simple ? GlassQuality.minimal : null,
                       ),
                     ),
-                  ),
-                ],
+                    const SizedBox(width: 10),
+                    GlassMorphTrigger(
+                      builder: (context, anchor) => DecoratedBox(
+                        decoration: const BoxDecoration(
+                          shape: BoxShape.circle,
+                          gradient: LinearGradient(
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                            colors: [
+                              Color(0xff659fff),
+                              Color(0xff135aec),
+                              Color(0xff082a93),
+                            ],
+                          ),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Color(0x44205be0),
+                              offset: Offset(0, 6),
+                              blurRadius: 16,
+                            ),
+                          ],
+                        ),
+                        child: GlassButton(
+                          icon: const Icon(
+                            CupertinoIcons.plus,
+                            size: 28,
+                            color: Colors.white,
+                          ),
+                          label: 'Tambah trade',
+                          width: 60,
+                          height: 60,
+                          onTap: () => newTrade(context, store, anchor),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            ),
+      ),
     );
   }
 }

@@ -28,7 +28,7 @@ APK ini untuk pemakaian pribadi. Workflow memakai kunci debug sementara milik ru
 
 Ekspor CSV menggunakan waktu UTC. Cadangan JSON versi 1 menyertakan data tiga tabel dan foto JPEG dalam base64. Berkas ekspor tidak dienkripsi. Bagikan hanya ke tujuan tepercaya. Pemulihan mengganti isi jurnal dalam satu transaksi. Foto profil dibatasi hingga 1024 piksel, foto trade 1280 piksel.
 
-Proyek menggunakan Flutter 3.50.4, Dart 3.14.4, Java 17, dan Android SDK 37. Untuk iOS gunakan macOS dengan Xcode serta tim penandatanganan yang sesuai. Jalankan perintah berikut dari root proyek.
+Proyek menggunakan Flutter 3.50.4, Dart 3.14.4, JDK 21 (target Java 17), dan Android SDK 37. Untuk iOS gunakan macOS dengan Xcode serta tim penandatanganan yang sesuai. Jalankan perintah berikut dari root proyek.
 
 ```sh
 flutter pub get

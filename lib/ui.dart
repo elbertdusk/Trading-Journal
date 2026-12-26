@@ -614,6 +614,11 @@ Widget field(
     ? GlassTextArea(
         controller: controller,
         placeholder: placeholder,
+        placeholderStyle: const TextStyle(
+          fontFamily: 'Roboto',
+          fontSize: 15,
+          color: muted,
+        ),
         onChanged: changed,
         surfaceStyle: GlassSurfaceStyle.solid,
         color: pale,
@@ -622,10 +627,19 @@ Widget field(
     : GlassTextField(
         controller: controller,
         placeholder: placeholder,
+        placeholderStyle: const TextStyle(
+          fontFamily: 'Roboto',
+          fontSize: 15,
+          color: muted,
+        ),
         onChanged: changed,
         prefixIcon: prefix,
         autocorrect: false,
-        textStyle: const TextStyle(color: ink, fontSize: 16),
+        textStyle: const TextStyle(
+          fontFamily: 'Roboto',
+          color: ink,
+          fontSize: 16,
+        ),
         keyboardType: numeric
             ? const TextInputType.numberWithOptions(decimal: true, signed: true)
             : TextInputType.text,
@@ -644,11 +658,16 @@ Widget segments(
   onSegmentSelected: (i) => change(items[i]),
   labelPadding: const EdgeInsets.symmetric(horizontal: 2),
   selectedTextStyle: const TextStyle(
+    fontFamily: 'Roboto',
     fontSize: 13,
     fontWeight: FontWeight.w600,
     color: blue,
   ),
-  unselectedTextStyle: const TextStyle(fontSize: 13, color: muted),
+  unselectedTextStyle: const TextStyle(
+    fontFamily: 'Roboto',
+    fontSize: 13,
+    color: muted,
+  ),
   height: 42,
   backgroundColor: pale,
   indicatorColor: Colors.white,
@@ -687,7 +706,7 @@ Widget chips(
         const Padding(
           padding: EdgeInsets.all(10),
           child: Text(
-            '＋ Tambah',
+            '+ Tambah',
             style: TextStyle(color: blue, fontWeight: FontWeight.w600),
           ),
         ),
