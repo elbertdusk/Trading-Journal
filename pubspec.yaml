@@ -1,0 +1,51 @@
+name: jurnal_trading
+description: Jurnal trading pribadi untuk Android dan iOS, sepenuhnya lokal.
+publish_to: none
+version: 1.0.0+1
+
+environment:
+  sdk: ">=3.10.0 <4.0.0"
+  flutter: ">=3.41.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  liquid_glass_widgets: ^1.31.0
+  cupertino_icons: ^1.0.8
+  flutter_riverpod: ^3.3.1
+  drift: ^2.32.0
+  sqlite3: ^3.2.0
+  shared_preferences: ^2.5.4
+  fl_chart: ^1.2.0
+  flutter_local_notifications: ^23.2.0
+  flutter_timezone: ^5.0.0
+  timezone: ^0.11.0
+  image_picker: ^1.2.1
+  image: ^4.8.0
+  path_provider: ^2.1.5
+  file_picker: ^13.6.3
+  share_plus: ^13.1.0
+  intl: any
+  path: ^1.9.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  flutter_launcher_icons: ^0.14.4
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/journal.webp
+
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: assets/journal.webp
+  remove_alpha_ios: true
+  adaptive_icon_background: "#030B22"
+  adaptive_icon_foreground: assets/journal.webp
+  adaptive_icon_foreground_inset: 4

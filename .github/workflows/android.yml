@@ -33,6 +33,7 @@ jobs:
           flutter-version: '3.50.4'
           channel: stable
           cache: true
+      - run: sdkmanager "platforms;android-37"
       - run: flutter pub get
       - run: flutter analyze
       - run: flutter test
@@ -44,3 +45,4 @@ jobs:
           path: build/app/outputs/flutter-apk/app-release.apk
           if-no-files-found: error
           retention-days: 30
+
