@@ -174,11 +174,11 @@ class _Retry extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     mainAxisSize: MainAxisSize.min,
     children: [
-      const Text(
+      Text(
         'Jurnal belum bisa dibuka.',
         style: TextStyle(
           inherit: false,
-          fontFamily: 'Roboto',
+          fontFamily: appFont,
           color: Colors.white,
           fontSize: 15,
         ),
@@ -188,14 +188,14 @@ class _Retry extends StatelessWidget {
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
           onTap: onRetry,
-          child: const Padding(
-            padding: EdgeInsets.all(18),
+          child: Padding(
+            padding: const EdgeInsets.all(18),
             child: Text(
               'Coba lagi',
               style: TextStyle(
                 inherit: false,
-                fontFamily: 'Roboto',
-                color: Color(0xff8bceff),
+                fontFamily: appFont,
+                color: const Color(0xff8bceff),
                 fontSize: 16,
                 fontWeight: FontWeight.w600,
               ),
@@ -244,7 +244,7 @@ class _Reveal extends StatelessWidget {
             textScaler: TextScaler.noScaling,
             style: TextStyle(
               inherit: false,
-              fontFamily: 'Roboto',
+              fontFamily: displayFont,
               fontSize: side * .244,
               fontWeight: FontWeight.w500,
               letterSpacing: side * (-.009 + .028 * (1 - focus)),

@@ -8,9 +8,11 @@ import 'package:jurnal_trading/main.dart';
 import 'package:jurnal_trading/paperclip.dart';
 import 'package:jurnal_trading/ui.dart';
 
+import 'font.dart';
 import 'journal_test.dart' show profile;
 
 void main() {
+  loadTestFont();
   JournalStore journal({bool registered = false}) {
     final db = JournalDb(NativeDatabase.memory());
     addTearDown(db.close);
@@ -58,7 +60,7 @@ void main() {
     expect(find.byType(JournalApp), findsNothing);
     await tester.pump(const Duration(milliseconds: 1100));
     await tester.pump(const Duration(milliseconds: 400));
-    expect(find.text('Nama lengkap'), findsOneWidget);
+    expect(find.text('Pilih tampilan'), findsOneWidget);
     expect(find.byKey(const ValueKey('paperclip-curtain')), findsNothing);
     expect(find.byType(Brand), findsOneWidget);
     for (final state in [
@@ -89,7 +91,7 @@ void main() {
     await tester.pump();
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 450));
-    expect(find.text('Ringkasan hari ini'), findsOneWidget);
+    expect(find.text('Net PnL hari ini'), findsOneWidget);
     expect(find.byKey(const ValueKey('paperclip-curtain')), findsNothing);
   });
 
@@ -109,7 +111,7 @@ void main() {
     await tester.pump();
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 180));
-    expect(find.text('Nama lengkap'), findsOneWidget);
+    expect(find.text('Pilih tampilan'), findsOneWidget);
     expect(find.byKey(const ValueKey('paperclip-curtain')), findsNothing);
     expect(calls, 2);
   });

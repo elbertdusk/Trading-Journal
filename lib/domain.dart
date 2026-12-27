@@ -308,3 +308,34 @@ class Stats {
     return groups.map((name, items) => MapEntry(name, Stats(items)));
   }
 }
+
+/// Times use the wall-clock fields of the profile's selected zone. A session
+/// belongs to the weekday on which it starts, including after midnight.
+({bool active, DateTime boundary}) sessionWindow(Profile p, DateTime now) {
+  for (int offset = -1; offset <= 7; offset++) {
+    final date = day(now).add(Duration(days: offset));
+    if (!p.days.contains(date.weekday)) continue;
+    final start = date.add(Duration(minutes: p.start));
+    if (start.isAfter(now)) return (active: false, boundary: start);
+    final end = date.add(
+      Duration(minutes: p.end + (p.end < p.start ? 1440 : 0)),
+    );
+    if (end.isAfter(now)) return (active: true, boundary: end);
+  }
+  throw StateError('Pilih minimal satu hari aktif.');
+}
+
+/// Index both ends of each trade without listing a round trip twice.
+Map<DateTime, List<Trade>> activityDays(Journal journal) {
+  final days = <DateTime, List<Trade>>{};
+  final p = journal.profile!;
+  for (final t in journal.trades) {
+    final start = day(p.wall(t.time));
+    (days[start] ??= []).add(t);
+    if (!t.open) {
+      final end = day(p.wall(t.exit));
+      if (start != end) (days[end] ??= []).add(t);
+    }
+  }
+  return days;
+}

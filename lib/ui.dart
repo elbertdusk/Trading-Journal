@@ -3,7 +3,7 @@ import 'dart:io';
 import 'dart:math' as math;
 
 // ignore: deprecated_member_use
-import 'package:flutter/cupertino.dart' show CupertinoIcons;
+import 'package:flutter/cupertino.dart' show CupertinoIcons, CupertinoPageRoute;
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter/physics.dart';
@@ -11,6 +11,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
+import 'appearance.dart';
 import 'domain.dart';
 import 'services.dart';
 
@@ -23,32 +24,23 @@ export 'package:flutter/material.dart';
 export 'package:flutter_riverpod/flutter_riverpod.dart';
 export 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
+export 'appearance.dart';
 export 'domain.dart';
 export 'services.dart';
 
-const ink = Color(0xff161d2e),
-    muted = Color(0xff626b7d),
-    blue = Color(0xff205be0),
-    green = Color(0xff087b58),
-    red = Color(0xffb83840),
-    pale = Color(0xffeff3fa),
-    paper = Color(0xfff6f7fb);
 const enter = Duration(milliseconds: 300), leave = Duration(milliseconds: 180);
 const gap = SizedBox(height: 16), small = SizedBox(height: 8);
 const titleStyle = TextStyle(
-  color: ink,
-  fontSize: 32,
+  fontSize: 34,
   height: 1.15,
   letterSpacing: -1.3,
-  fontWeight: FontWeight.w500,
+  fontWeight: FontWeight.w700,
 );
 const heading = TextStyle(
-  color: ink,
-  fontSize: 19,
+  fontSize: 20,
   letterSpacing: -.55,
   fontWeight: FontWeight.w600,
 );
-const hint = TextStyle(color: muted, fontSize: 14, height: 1.4);
 bool reduced(BuildContext c) => MediaQuery.disableAnimationsOf(c);
 Duration motion(BuildContext c) =>
     reduced(c) ? const Duration(milliseconds: 120) : enter;
@@ -58,20 +50,25 @@ class Sky extends StatelessWidget {
   const Sky({this.child, super.key});
   @override
   Widget build(BuildContext context) => DecoratedBox(
-    decoration: const BoxDecoration(
+    decoration: BoxDecoration(
+      color: context.paper,
       gradient: RadialGradient(
-        center: Alignment(.44, -.20),
-        radius: .91,
-        colors: [Color(0xffc8daff), Color(0xffe5edff), paper],
-        stops: [0, .44, 1],
+        center: const Alignment(.74, -.81),
+        radius: 1.14,
+        colors: [
+          context.dark ? const Color(0xff1b3055) : const Color(0xffc6dfff),
+          context.paper,
+        ],
       ),
     ),
     child: DecoratedBox(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         gradient: RadialGradient(
-          center: Alignment(-.55, .02),
-          radius: .77,
-          colors: [Color(0xffffdcaa), Color(0x00ffe5c6)],
+          center: const Alignment(-.78, -.2),
+          radius: .94,
+          colors: context.dark
+              ? const [Color(0x55333972), Color(0x00333972)]
+              : const [Color(0xbaffdfd1), Color(0x00ffe2da)],
         ),
       ),
       child: child ?? const SizedBox.expand(),
@@ -153,13 +150,8 @@ class _Sphere extends CustomPainter {
 class CardBox extends StatelessWidget {
   final Widget child;
   final double padding;
-  final Color color;
-  const CardBox(
-    this.child, {
-    this.padding = 18,
-    this.color = Colors.white,
-    super.key,
-  });
+  final Color? color;
+  const CardBox(this.child, {this.padding = 18, this.color, super.key});
   @override
   Widget build(BuildContext context) => DecoratedBox(
     decoration: BoxDecoration(
@@ -174,7 +166,7 @@ class CardBox extends StatelessWidget {
     ),
     child: GlassContainer.card(
       width: double.infinity,
-      color: color,
+      color: color ?? context.card,
       surfaceStyle: GlassSurfaceStyle.solid,
       shape: const LiquidRoundedRectangle(borderRadius: 24),
       padding: EdgeInsets.all(padding),
@@ -316,7 +308,7 @@ class ActionButton extends StatefulWidget {
     this.run, {
     this.icon = CupertinoIcons.arrow_right,
     this.next,
-    this.color = ink,
+    this.color = actionBlue,
     super.key,
   });
   final String label;
@@ -376,7 +368,7 @@ class _ActionButtonState extends State<ActionButton> {
             color: widget.run == null
                 ? const Color(0xff838b9b)
                 : stage == 2
-                ? green
+                ? const Color(0xff168150)
                 : widget.color,
             borderRadius: BorderRadius.circular(30),
           ),
@@ -482,7 +474,7 @@ class _ToastState extends State<_Toast> with SingleTickerProviderStateMixin {
         child: Semantics(
           liveRegion: true,
           child: Material(
-            color: ink,
+            color: const Color(0xff212531),
             borderRadius: BorderRadius.circular(18),
             elevation: 4,
             child: Padding(
@@ -512,6 +504,8 @@ Future<void> attempt(BuildContext c, Future<void> Function() action) async {
 
 Future<T?> pushPage<T>(BuildContext c, Widget page) {
   final simple = reduced(c);
+  if (!simple)
+    return Navigator.of(c).push<T>(CupertinoPageRoute<T>(builder: (_) => page));
   return Navigator.of(c).push<T>(
     PageRouteBuilder(
       transitionDuration: motion(c),
@@ -554,7 +548,7 @@ Future<T?> sheet<T>(
       pageBuilder: (c, _, _) => Align(
         alignment: Alignment.bottomCenter,
         child: Material(
-          color: paper,
+          color: c.paper,
           borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
           child: body(c),
         ),
@@ -566,7 +560,7 @@ Future<T?> sheet<T>(
     morphFrom: anchor,
     detents: {large ? GlassSheetDetent.large : GlassSheetDetent.fitted},
     initialState: large ? GlassSheetState.full : GlassSheetState.half,
-    expandedColor: paper,
+    expandedColor: c.paper,
     sheetAnimationStyle: const AnimationStyle(
       duration: enter,
       reverseDuration: leave,
@@ -589,11 +583,11 @@ Future<bool> confirm(
         children: [
           Text(title, style: heading),
           small,
-          Text(description, style: hint),
+          Text(description, style: c.hint),
           gap,
           FilledButton(
             onPressed: () => Navigator.pop(c, true),
-            style: FilledButton.styleFrom(backgroundColor: red),
+            style: FilledButton.styleFrom(backgroundColor: danger),
             child: Text(action),
           ),
           TextButton(
@@ -623,28 +617,39 @@ class Screen extends StatelessWidget {
     body: Sky(
       child: SafeArea(
         bottom: false,
-        child: ListView(
-          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-          padding: EdgeInsets.fromLTRB(20, 20, 20, back ? 62 : 142),
-          children: [
-            if (back)
-              Align(
-                alignment: Alignment.centerLeft,
-                child: TextButton.icon(
-                  onPressed: () => Navigator.maybePop(c),
-                  icon: const Icon(CupertinoIcons.chevron_left, size: 18),
-                  label: const Text('Kembali'),
-                ),
-              ),
-            Row(
+        child: Center(
+          widthFactor: 1,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 680),
+            child: ListView(
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+              padding: EdgeInsets.fromLTRB(20, 20, 20, back ? 62 : 142),
               children: [
-                Expanded(child: Text(title, style: titleStyle)),
-                ?trailing,
+                if (back)
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: TextButton.icon(
+                      onPressed: () => Navigator.maybePop(c),
+                      icon: const Icon(CupertinoIcons.chevron_left, size: 18),
+                      label: const Text('Kembali'),
+                    ),
+                  ),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        title,
+                        style: titleStyle.copyWith(fontFamily: displayFont),
+                      ),
+                    ),
+                    ?trailing,
+                  ],
+                ),
+                const SizedBox(height: 24),
+                ...children,
               ],
             ),
-            const SizedBox(height: 24),
-            ...children,
-          ],
+          ),
         ),
       ),
     ),
@@ -655,11 +660,7 @@ Widget label(String text) => Padding(
   padding: const EdgeInsets.only(top: 16, bottom: 8),
   child: Text(
     text,
-    style: const TextStyle(
-      fontSize: 14,
-      fontWeight: FontWeight.w600,
-      color: ink,
-    ),
+    style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
   ),
 );
 Widget field(
@@ -669,67 +670,70 @@ Widget field(
   bool lines = false,
   ValueChanged<String>? changed,
   Widget? prefix,
-}) => lines
-    ? GlassTextArea(
-        controller: controller,
-        placeholder: placeholder,
-        placeholderStyle: const TextStyle(
-          fontFamily: 'Roboto',
-          fontSize: 15,
-          color: muted,
+}) => Builder(
+  builder: (c) => lines
+      ? GlassTextArea(
+          controller: controller,
+          placeholder: placeholder,
+          placeholderStyle: TextStyle(
+            fontFamily: appFont,
+            fontSize: 15,
+            color: c.muted,
+          ),
+          onChanged: changed,
+          surfaceStyle: GlassSurfaceStyle.solid,
+          color: c.pale,
+          textStyle: TextStyle(fontFamily: appFont, color: c.ink),
+        )
+      : GlassTextField(
+          controller: controller,
+          placeholder: placeholder,
+          placeholderStyle: TextStyle(
+            fontFamily: appFont,
+            fontSize: 15,
+            color: c.muted,
+          ),
+          onChanged: changed,
+          prefixIcon: prefix,
+          autocorrect: false,
+          textStyle: TextStyle(fontFamily: appFont, color: c.ink, fontSize: 16),
+          keyboardType: numeric
+              ? const TextInputType.numberWithOptions(
+                  decimal: true,
+                  signed: true,
+                )
+              : TextInputType.text,
+          surfaceStyle: GlassSurfaceStyle.solid,
+          color: c.pale,
+          shape: const LiquidRoundedRectangle(borderRadius: 15),
         ),
-        onChanged: changed,
-        surfaceStyle: GlassSurfaceStyle.solid,
-        color: pale,
-        textStyle: const TextStyle(color: ink),
-      )
-    : GlassTextField(
-        controller: controller,
-        placeholder: placeholder,
-        placeholderStyle: const TextStyle(
-          fontFamily: 'Roboto',
-          fontSize: 15,
-          color: muted,
-        ),
-        onChanged: changed,
-        prefixIcon: prefix,
-        autocorrect: false,
-        textStyle: const TextStyle(
-          fontFamily: 'Roboto',
-          color: ink,
-          fontSize: 16,
-        ),
-        keyboardType: numeric
-            ? const TextInputType.numberWithOptions(decimal: true, signed: true)
-            : TextInputType.text,
-        surfaceStyle: GlassSurfaceStyle.solid,
-        color: pale,
-        shape: const LiquidRoundedRectangle(borderRadius: 15),
-      );
+);
 
 Widget segments(
   List<String> items,
   String selected,
   ValueChanged<String> change,
-) => GlassSegmentedControl(
-  segments: [for (final item in items) GlassSegment(label: item)],
-  selectedIndex: items.indexOf(selected),
-  onSegmentSelected: (i) => change(items[i]),
-  labelPadding: const EdgeInsets.symmetric(horizontal: 2),
-  selectedTextStyle: const TextStyle(
-    fontFamily: 'Roboto',
-    fontSize: 13,
-    fontWeight: FontWeight.w600,
-    color: blue,
+) => Builder(
+  builder: (c) => GlassSegmentedControl(
+    segments: [for (final item in items) GlassSegment(label: item)],
+    selectedIndex: items.indexOf(selected),
+    onSegmentSelected: (i) => change(items[i]),
+    labelPadding: const EdgeInsets.symmetric(horizontal: 2),
+    selectedTextStyle: TextStyle(
+      fontFamily: appFont,
+      fontSize: 13,
+      fontWeight: FontWeight.w600,
+      color: c.blue,
+    ),
+    unselectedTextStyle: TextStyle(
+      fontFamily: appFont,
+      fontSize: 13,
+      color: c.muted,
+    ),
+    height: 42,
+    backgroundColor: c.pale,
+    indicatorColor: c.dark ? const Color(0xff484852) : Colors.white,
   ),
-  unselectedTextStyle: const TextStyle(
-    fontFamily: 'Roboto',
-    fontSize: 13,
-    color: muted,
-  ),
-  height: 42,
-  backgroundColor: pale,
-  indicatorColor: Colors.white,
 );
 
 Widget chips(
@@ -737,41 +741,43 @@ Widget chips(
   Iterable<String> selected,
   ValueChanged<String> tap, {
   VoidCallback? add,
-}) => Wrap(
-  spacing: 7,
-  runSpacing: 8,
-  children: [
-    for (final item in options)
-      Press(
-        AnimatedContainer(
-          duration: leave,
-          decoration: BoxDecoration(
-            color: selected.contains(item) ? ink : pale,
-            borderRadius: BorderRadius.circular(28),
-          ),
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
-          child: Text(
-            item,
-            style: TextStyle(
-              fontSize: 14,
-              color: selected.contains(item) ? Colors.white : ink,
+}) => Builder(
+  builder: (c) => Wrap(
+    spacing: 7,
+    runSpacing: 8,
+    children: [
+      for (final item in options)
+        Press(
+          AnimatedContainer(
+            duration: leave,
+            decoration: BoxDecoration(
+              color: selected.contains(item) ? actionBlue : c.pale,
+              borderRadius: BorderRadius.circular(28),
+            ),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+            child: Text(
+              item,
+              style: TextStyle(
+                fontSize: 14,
+                color: selected.contains(item) ? Colors.white : c.ink,
+              ),
             ),
           ),
+          onTap: () => tap(item),
         ),
-        onTap: () => tap(item),
-      ),
-    if (add != null)
-      Press(
-        const Padding(
-          padding: EdgeInsets.all(10),
-          child: Text(
-            '+ Tambah',
-            style: TextStyle(color: blue, fontWeight: FontWeight.w600),
+      if (add != null)
+        Press(
+          Padding(
+            padding: EdgeInsets.all(10),
+            child: Text(
+              '+ Tambah',
+              style: TextStyle(color: c.blue, fontWeight: FontWeight.w600),
+            ),
           ),
+          onTap: add,
         ),
-        onTap: add,
-      ),
-  ],
+    ],
+  ),
 );
 
 Future<String?> askText(BuildContext c, String title) async {
@@ -793,7 +799,7 @@ Future<String?> askText(BuildContext c, String title) async {
                 Navigator.pop(context, editor.text.trim());
               }
             },
-            child: const Text('Tambahkan'),
+            child: Text('Tambahkan'),
           ),
         ],
       ),
@@ -819,14 +825,14 @@ class DateField extends StatelessWidget {
     Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: pale,
+        color: c.pale,
         borderRadius: BorderRadius.circular(16),
       ),
       child: Row(
         children: [
           Icon(
             timeOnly ? CupertinoIcons.clock : CupertinoIcons.calendar,
-            color: blue,
+            color: c.blue,
             size: 20,
           ),
           const SizedBox(width: 8),
@@ -835,7 +841,7 @@ class DateField extends StatelessWidget {
               timeOnly ? hour(value.hour * 60 + value.minute) : stamp(value),
             ),
           ),
-          const Icon(CupertinoIcons.chevron_down, size: 14),
+          Icon(CupertinoIcons.chevron_down, size: 14),
         ],
       ),
     ),
@@ -870,7 +876,7 @@ class DateField extends StatelessWidget {
               ),
               FilledButton(
                 onPressed: () => Navigator.pop(context, draft),
-                child: const Text('Pilih waktu'),
+                child: Text('Pilih waktu'),
               ),
             ],
           ),
@@ -899,7 +905,7 @@ class PhotoInput extends ConsumerWidget {
             width: profile ? 124 : double.infinity,
             height: profile ? 124 : 156,
             fit: BoxFit.cover,
-            errorBuilder: (_, a, b) => const Text('Foto tidak tersedia'),
+            errorBuilder: (_, a, b) => Text('Foto tidak tersedia'),
           ),
         ),
       Wrap(
@@ -927,7 +933,7 @@ class PhotoInput extends ConsumerWidget {
             IconButton(
               tooltip: 'Lepas foto',
               onPressed: () => change(null),
-              icon: const Icon(CupertinoIcons.xmark_circle, color: red),
+              icon: Icon(CupertinoIcons.xmark_circle, color: c.red),
             ),
         ],
       ),

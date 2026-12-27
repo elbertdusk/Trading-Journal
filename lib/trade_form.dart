@@ -90,17 +90,17 @@ class _GuardState extends State<Guard>
   Widget build(BuildContext context) => Column(
     mainAxisSize: MainAxisSize.min,
     children: [
-      const Icon(CupertinoIcons.shield_lefthalf_fill, size: 34, color: blue),
+      Icon(CupertinoIcons.shield_lefthalf_fill, size: 34, color: context.blue),
       gap,
-      const Text(
+      Text(
         'Batas harian tercapai',
         style: heading,
         textAlign: TextAlign.center,
       ),
       small,
-      const Text(
+      Text(
         'Ambil jeda sejenak. Jika diteruskan, trade ini akan ditandai sebagai overtrade.',
-        style: hint,
+        style: context.hint,
         textAlign: TextAlign.center,
       ),
       gap,
@@ -152,7 +152,7 @@ class _GuardState extends State<Guard>
           height: 64,
           padding: const EdgeInsets.symmetric(horizontal: 18),
           decoration: BoxDecoration(
-            color: seconds == 0 ? ink : const Color(0xff727c91),
+            color: seconds == 0 ? actionBlue : const Color(0xff727c91),
             borderRadius: BorderRadius.circular(34),
           ),
           child: Row(
@@ -176,7 +176,7 @@ class _GuardState extends State<Guard>
                   seconds == 0
                       ? 'Tahan 3 Detik untuk Lanjut'
                       : 'Tunggu sampai jeda selesai',
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: Colors.white,
                     fontWeight: FontWeight.w600,
                   ),
@@ -189,7 +189,7 @@ class _GuardState extends State<Guard>
       small,
       TextButton(
         onPressed: () => Navigator.pop(context, false),
-        child: const Text('Batal & Tutup'),
+        child: Text('Batal & Tutup'),
       ),
     ],
   );
@@ -363,7 +363,7 @@ class _TradeFormState extends ConsumerState<TradeForm> {
             IconButton(
               tooltip: 'Tutup',
               onPressed: () => Navigator.pop(c),
-              icon: const Icon(CupertinoIcons.xmark_circle_fill, color: muted),
+              icon: Icon(CupertinoIcons.xmark_circle_fill, color: c.muted),
             ),
           ],
         ),
@@ -373,7 +373,7 @@ class _TradeFormState extends ConsumerState<TradeForm> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               if (!closing) ...[
-                const Text('Instrumen', style: heading),
+                Text('Instrumen', style: heading),
                 small,
                 chips(
                   instruments,
@@ -384,7 +384,7 @@ class _TradeFormState extends ConsumerState<TradeForm> {
                 label('Arah'),
                 segments(sides, side, (v) => setState(() => side = v)),
               ] else ...[
-                const Text('Hasil trade', style: heading),
+                Text('Hasil trade', style: heading),
                 small,
                 segments(
                   outcomes,
@@ -402,7 +402,10 @@ class _TradeFormState extends ConsumerState<TradeForm> {
               DateField(time, (v) => setState(() => time = v)),
               if (!closing) ...[
                 small,
-                Text('Sesi ${session(time).replaceAll("_", " ")}', style: hint),
+                Text(
+                  'Sesi ${session(time).replaceAll("_", " ")}',
+                  style: c.hint,
+                ),
               ],
               label(closing ? 'Harga exit' : 'Harga entry'),
               field(price, '0,00', numeric: true, changed: refresh),
@@ -433,7 +436,7 @@ class _TradeFormState extends ConsumerState<TradeForm> {
                 gap,
                 Row(
                   children: [
-                    const Expanded(child: Text('Risk to reward', style: hint)),
+                    Expanded(child: Text('Risk to reward', style: c.hint)),
                     Roller(
                       ratio == null
                           ? '1 : —'
@@ -449,7 +452,7 @@ class _TradeFormState extends ConsumerState<TradeForm> {
                 gap,
                 Row(
                   children: [
-                    const Expanded(child: Text('R dari SL awal', style: hint)),
+                    Expanded(child: Text('R dari SL awal', style: c.hint)),
                     Roller(
                       value == null
                           ? '—'
@@ -467,7 +470,7 @@ class _TradeFormState extends ConsumerState<TradeForm> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               if (!closing) ...[
-                const Text('Setup rating', style: heading),
+                Text('Setup rating', style: heading),
                 small,
                 segments(ratings, rating, (v) => setState(() => rating = v)),
                 label('Metode / strategi'),

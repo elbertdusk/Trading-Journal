@@ -1,0 +1,41 @@
+name: iOS
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'lib/**'
+      - 'pubspec.*'
+      - 'ios/**'
+      - 'assets/**'
+      - '.github/workflows/ios.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ios:
+    runs-on: macos-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v6
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.4'
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - name: Compile for iPhone without signing
+        run: flutter build ios --release --no-codesign
+      - name: Archive unsigned iOS app
+        run: ditto -c -k --keepParent build/ios/iphoneos/Runner.app Paperclip-unsigned.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: paperclip-ios-unsigned
+          path: Paperclip-unsigned.zip
+          if-no-files-found: error
+          retention-days: 30

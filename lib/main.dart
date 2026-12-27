@@ -2,7 +2,10 @@ import 'dart:async';
 
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/foundation.dart'
+    show LicenseRegistry, LicenseEntryWithLineBreaks;
 
+import 'home.dart';
 import 'paperclip.dart';
 import 'profile.dart';
 import 'statistics.dart';
@@ -12,6 +15,11 @@ import 'ui.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  LicenseRegistry.addLicense(() async* {
+    yield LicenseEntryWithLineBreaks([
+      'Inter',
+    ], await rootBundle.loadString('assets/fonts/OFL.txt'));
+  });
   await LiquidGlassWidgets.initialize();
   SystemChrome.setSystemUIOverlayStyle(SystemUiOverlayStyle.light);
   runApp(
@@ -56,32 +64,29 @@ class _BootstrapState extends State<Bootstrap> {
   );
 }
 
-class JournalApp extends StatelessWidget {
+class JournalApp extends ConsumerWidget {
   const JournalApp({super.key});
   @override
-  Widget build(BuildContext context) => MaterialApp(
+  Widget build(BuildContext context, WidgetRef ref) => MaterialApp(
     debugShowCheckedModeBanner: false,
     title: paperclipName,
     locale: const Locale('id', 'ID'),
     supportedLocales: const [Locale('id', 'ID')],
     // ignore: deprecated_member_use
     localizationsDelegates: GlobalMaterialLocalizations.delegates,
-    theme: ThemeData(
-      useMaterial3: true,
-      brightness: Brightness.light,
-      scaffoldBackgroundColor: paper,
-      colorScheme: ColorScheme.fromSeed(
-        seedColor: blue,
-        primary: blue,
-        onSurface: ink,
-        surface: Colors.white,
-      ),
-      dividerColor: pale,
-      dividerTheme: const DividerThemeData(color: pale),
-      textTheme: Typography.blackMountainView.apply(
-        bodyColor: ink,
-        displayColor: ink,
-      ),
+    theme: journalTheme(Brightness.light),
+    darkTheme: journalTheme(Brightness.dark),
+    themeMode: ref.watch(journalProvider.select((store) => store.themeMode)),
+    themeAnimationDuration: reduced(context)
+        ? Duration.zero
+        : const Duration(milliseconds: 220),
+    builder: (c, child) => AnnotatedRegion<SystemUiOverlayStyle>(
+      value: (c.dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark)
+          .copyWith(
+            systemNavigationBarColor: Colors.transparent,
+            statusBarColor: Colors.transparent,
+          ),
+      child: child!,
     ),
     home: const Gate(),
   );
@@ -111,26 +116,34 @@ class Shell extends ConsumerStatefulWidget {
 class _ShellState extends ConsumerState<Shell> with WidgetsBindingObserver {
   int index = 0;
   late Timer rollover;
-  DateTime? lastDay;
+  DateTime? lastMinute;
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    lastDay = day(ref.read(journalProvider).user.now);
-    rollover = Timer.periodic(const Duration(seconds: 20), (_) => checkDay());
+    lastMinute = ref
+        .read(journalProvider)
+        .user
+        .now
+        .copyWith(second: 0, millisecond: 0, microsecond: 0);
+    rollover = Timer.periodic(const Duration(seconds: 20), (_) => checkTime());
   }
 
-  void checkDay() {
-    final today = day(ref.read(journalProvider).user.now);
-    if (today != lastDay) {
-      setState(() => lastDay = today);
+  void checkTime() {
+    final today = ref
+        .read(journalProvider)
+        .user
+        .now
+        .copyWith(second: 0, millisecond: 0, microsecond: 0);
+    if (today != lastMinute) {
+      setState(() => lastMinute = today);
     }
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
-      checkDay();
+      checkTime();
     }
   }
 
@@ -155,9 +168,11 @@ class _ShellState extends ConsumerState<Shell> with WidgetsBindingObserver {
     return Material(
       type: MaterialType.transparency,
       child: GlassScaffold(
-        contentAwareBrightness: true,
-        backgroundColor: paper,
-        edgeFade: false,
+        contentAwareBrightness: false,
+        backgroundColor: c.paper,
+        edgeFade: true,
+        bottomBarHeight: 76,
+        bottomEdgeFadeExtent: 24,
         resizeToAvoidBottomInset: true,
         body: AnimatedSwitcher(
           duration: motion(c),
@@ -189,37 +204,40 @@ class _ShellState extends ConsumerState<Shell> with WidgetsBindingObserver {
                           ),
                           GlassTab(
                             icon: Icon(CupertinoIcons.clock),
+                            activeIcon: Icon(CupertinoIcons.clock_fill),
                             label: 'Riwayat',
                           ),
                           GlassTab(
                             icon: Icon(CupertinoIcons.chart_bar),
+                            activeIcon: Icon(CupertinoIcons.chart_bar_fill),
                             label: 'Statistik',
                           ),
                           GlassTab(
                             icon: Icon(CupertinoIcons.person),
+                            activeIcon: Icon(CupertinoIcons.person_fill),
                             label: 'Profil',
                           ),
                         ],
                         selectedIndex: index,
                         onTabSelected: tab,
-                        adaptiveBrightness: true,
+                        adaptiveBrightness: false,
                         verticalPadding: 0,
                         horizontalPadding: 0,
-                        iconSize: 21,
-                        labelFontSize: 10,
-                        selectedLabelStyle: const TextStyle(
-                          fontFamily: 'Roboto',
-                          fontSize: 10,
+                        iconSize: 23,
+                        labelFontSize: 11,
+                        selectedLabelStyle: TextStyle(
+                          fontFamily: appFont,
+                          fontSize: 11,
                           fontWeight: FontWeight.w600,
                         ),
-                        unselectedLabelStyle: const TextStyle(
-                          fontFamily: 'Roboto',
-                          fontSize: 10,
+                        unselectedLabelStyle: TextStyle(
+                          fontFamily: appFont,
+                          fontSize: 11,
                         ),
-                        selectedIconColor: blue,
-                        selectedLabelColor: blue,
-                        unselectedIconColor: ink,
-                        unselectedLabelColor: ink,
+                        selectedIconColor: c.blue,
+                        selectedLabelColor: c.blue,
+                        unselectedIconColor: c.ink,
+                        unselectedLabelColor: c.ink,
                         quality: simple ? GlassQuality.minimal : null,
                       ),
                     ),
@@ -264,239 +282,4 @@ class _ShellState extends ConsumerState<Shell> with WidgetsBindingObserver {
       ),
     );
   }
-}
-
-class Home extends ConsumerWidget {
-  const Home(this.tab, {super.key});
-  final ValueChanged<int> tab;
-  @override
-  Widget build(BuildContext c, WidgetRef ref) {
-    final store = ref.watch(journalProvider);
-    final p = store.user, now = p.now;
-    final journal = store.data,
-        today = journal.entries(now),
-        stats = Stats.period(journal, now, 0);
-    final open = journal.trades.where((t) => t.open).toList();
-    final finished = today.where((t) => !t.open).toList();
-    final week = journal.review(now) != null;
-    final over = today.length >= p.limit;
-    final pnl = stats.totals;
-    return Sky(
-      child: SafeArea(
-        bottom: false,
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(20, 14, 20, 148),
-          children: [
-            Row(
-              children: [
-                const Brand(),
-                const SizedBox(width: 9),
-                Press(
-                  Container(
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    padding: const EdgeInsets.symmetric(
-                      vertical: 8,
-                      horizontal: 12,
-                    ),
-                    child: Row(
-                      children: [
-                        Icon(
-                          p.strict
-                              ? CupertinoIcons.shield_fill
-                              : CupertinoIcons.shield,
-                          size: 15,
-                          color: blue,
-                        ),
-                        const SizedBox(width: 6),
-                        Text(
-                          p.strict ? 'Strict Mode' : 'Mode bebas',
-                          style: const TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  onTap: () => pushPage(c, Setup(original: p, start: 8)),
-                ),
-                const Spacer(),
-                GlassButton(
-                  label: 'Review mingguan',
-                  icon: Icon(
-                    week
-                        ? CupertinoIcons.check_mark_circled
-                        : CupertinoIcons.calendar,
-                    color: ink,
-                    size: 21,
-                  ),
-                  onTap: () => pushPage(c, WeeklyReview(now)),
-                ),
-                const SizedBox(width: 10),
-                Press(Avatar(p), label: 'Buka profil', onTap: () => tab(3)),
-              ],
-            ),
-            if (now.weekday == DateTime.sunday) ...[gap, ReviewLink(now)],
-            const SizedBox(height: 34),
-            Text(
-              'Halo, ${p.name.split(" ").first}',
-              style: titleStyle,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-            const Text('Ringkasan hari ini', style: titleStyle),
-            const SizedBox(height: 25),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                Flexible(
-                  child: Roller(
-                    '${two(today.length)} / ${two(p.limit)}',
-                    style: titleStyle.copyWith(
-                      fontSize: 36,
-                      fontWeight: FontWeight.w600,
-                      color: over ? red : ink,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                const Text('Trade\nharian', style: hint),
-                const Spacer(),
-                Text(
-                  '${weekdays[now.weekday - 1]}\n${now.day} ${months[now.month - 1].substring(0, 3)} · ${p.zone}',
-                  textAlign: TextAlign.right,
-                  style: hint,
-                ),
-              ],
-            ),
-            const SizedBox(height: 26),
-            CardBox(
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const Text('Net PnL', style: hint),
-                            small,
-                            if (pnl.isEmpty)
-                              const Roller('—', style: titleStyle)
-                            else
-                              for (final e in pnl.entries)
-                                Roller(
-                                  '${format(e.value, sign: true)} ${e.key}',
-                                  style: titleStyle.copyWith(
-                                    fontSize: 28,
-                                    color: e.value < 0 ? red : ink,
-                                  ),
-                                ),
-                            small,
-                            Roller(
-                              '${stats.closed.length} trade ditutup',
-                              style: hint,
-                            ),
-                          ],
-                        ),
-                      ),
-                      const Orb(size: 102),
-                    ],
-                  ),
-                  const Divider(height: 32),
-                  Press(
-                    Row(
-                      children: [
-                        const Expanded(
-                          child: Text(
-                            'Lihat statistik',
-                            style: TextStyle(
-                              fontSize: 15,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                        ),
-                        const Icon(CupertinoIcons.arrow_right, size: 20),
-                      ],
-                    ),
-                    onTap: () => tab(2),
-                  ),
-                ],
-              ),
-            ),
-            gap,
-            Row(
-              children: [
-                Expanded(
-                  child: metric(
-                    'Win rate',
-                    rateOf(stats),
-                    CupertinoIcons.scope,
-                    const Color(0xfffff5e3),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: metric(
-                    'Net R',
-                    '${format(stats.netR, sign: true)}R',
-                    CupertinoIcons.chart_bar,
-                    const Color(0xffeaf1ff),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 26),
-            Row(
-              children: [
-                const Expanded(child: Text('Posisi aktif', style: heading)),
-                TextButton(
-                  onPressed: () => tab(1),
-                  child: const Text('Riwayat'),
-                ),
-              ],
-            ),
-            small,
-            TradeList(open),
-            if (open.isEmpty)
-              const CardBox(
-                Text(
-                  'Belum ada posisi aktif. Ketuk + untuk mencatat trade.',
-                  style: hint,
-                ),
-              ),
-            if (finished.isNotEmpty) ...[
-              gap,
-              const Text('Trade hari ini', style: heading),
-              gap,
-              TradeList(finished),
-            ],
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget metric(String name, String value, IconData icon, Color color) =>
-      CardBox(
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              children: [
-                Expanded(child: Text(name, style: hint)),
-                Icon(icon, size: 17, color: muted),
-              ],
-            ),
-            gap,
-            Roller(value, style: titleStyle.copyWith(fontSize: 26)),
-          ],
-        ),
-        color: color,
-        padding: 16,
-      );
 }

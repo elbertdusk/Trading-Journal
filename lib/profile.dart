@@ -1,4 +1,5 @@
 import 'paperclip.dart';
+import 'theme_picker.dart';
 import 'ui.dart';
 
 class Setup extends ConsumerStatefulWidget {
@@ -17,6 +18,7 @@ class _SetupState extends ConsumerState<Setup> {
   late final instruments = {...symbols, ...p.instruments};
   bool get editing => widget.original != null;
   static const titles = [
+    'Pilih tampilan',
     'Siapa nama\nlengkapmu?',
     'Pilih nama\npengguna',
     'Tambahkan\nfoto profil',
@@ -28,6 +30,7 @@ class _SetupState extends ConsumerState<Setup> {
     'Tetapkan batas\ntrade harian',
   ];
   static const subs = [
+    'Kamu bisa mengubahnya kapan saja di Profil.',
     'Nama ini akan muncul di halaman Home.',
     'Gunakan satu kata tanpa spasi.',
     'Opsional. Kamu bisa menggantinya nanti.',
@@ -39,13 +42,13 @@ class _SetupState extends ConsumerState<Setup> {
     'Beri dirimu waktu untuk berpikir sebelum melewati batas.',
   ];
   bool get ready => switch (step) {
-    0 => p.name.trim().isNotEmpty,
-    1 => p.username.isNotEmpty && !RegExp(r'\s').hasMatch(p.username),
-    3 => p.level.isNotEmpty,
-    4 => p.style.isNotEmpty,
-    5 => p.instruments.isNotEmpty,
-    6 => p.days.isNotEmpty,
-    7 => p.start != p.end,
+    1 => p.name.trim().isNotEmpty,
+    2 => p.username.isNotEmpty && !RegExp(r'\s').hasMatch(p.username),
+    4 => p.level.isNotEmpty,
+    5 => p.style.isNotEmpty,
+    6 => p.instruments.isNotEmpty,
+    7 => p.days.isNotEmpty,
+    8 => p.start != p.end,
     _ => true,
   };
   @override
@@ -82,7 +85,9 @@ class _SetupState extends ConsumerState<Setup> {
               duration: leave,
               padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 17),
               decoration: BoxDecoration(
-                color: selected == v ? ink : Colors.white,
+                color: selected == v
+                    ? context.blue.withValues(alpha: .12)
+                    : context.card,
                 borderRadius: BorderRadius.circular(20),
               ),
               child: Row(
@@ -93,7 +98,7 @@ class _SetupState extends ConsumerState<Setup> {
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w500,
-                        color: selected == v ? Colors.white : ink,
+                        color: selected == v ? context.blue : context.ink,
                       ),
                     ),
                   ),
@@ -101,7 +106,7 @@ class _SetupState extends ConsumerState<Setup> {
                     selected == v
                         ? CupertinoIcons.checkmark_circle_fill
                         : CupertinoIcons.circle,
-                    color: selected == v ? Colors.white : muted,
+                    color: selected == v ? context.blue : context.muted,
                   ),
                 ],
               ),
@@ -112,11 +117,12 @@ class _SetupState extends ConsumerState<Setup> {
     ],
   );
   Widget question() => switch (step) {
-    0 => CardBox(
+    0 => const ThemePicker(preview: true),
+    1 => CardBox(
       Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('Nama lengkap', style: heading),
+          Text('Nama lengkap', style: heading),
           gap,
           field(
             name,
@@ -126,34 +132,38 @@ class _SetupState extends ConsumerState<Setup> {
         ],
       ),
     ),
-    1 => CardBox(
+    2 => CardBox(
       Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('Username', style: heading),
+          Text('Username', style: heading),
           gap,
           field(
             username,
             'namapengguna',
-            prefix: const Text('@'),
+            prefix: Text('@'),
             changed: (v) => setState(() => p.username = v),
           ),
           if (p.username.isNotEmpty && !ready)
-            const Text(
+            Text(
               'Username tidak boleh mengandung spasi.',
-              style: TextStyle(color: red),
+              style: TextStyle(color: context.red),
             ),
         ],
       ),
     ),
-    2 => CardBox(
+    3 => CardBox(
       Column(
         children: [
           if (p.photo == null)
-            const CircleAvatar(
+            CircleAvatar(
               radius: 52,
-              backgroundColor: pale,
-              child: Icon(CupertinoIcons.person, size: 48, color: muted),
+              backgroundColor: context.pale,
+              child: Icon(
+                CupertinoIcons.person,
+                size: 48,
+                color: context.muted,
+              ),
             ),
           PhotoInput(
             p.photo,
@@ -163,9 +173,9 @@ class _SetupState extends ConsumerState<Setup> {
         ],
       ),
     ),
-    3 => choices(levels, p.level, (v) => p.level = v),
-    4 => choices(styles, p.style, (v) => p.style = v),
-    5 => CardBox(
+    4 => choices(levels, p.level, (v) => p.level = v),
+    5 => choices(styles, p.style, (v) => p.style = v),
+    6 => CardBox(
       chips(
         instruments,
         p.instruments,
@@ -190,7 +200,7 @@ class _SetupState extends ConsumerState<Setup> {
         },
       ),
     ),
-    6 => CardBox(
+    7 => CardBox(
       chips(
         weekdays,
         p.days.map((d) => weekdays[d - 1]),
@@ -202,7 +212,7 @@ class _SetupState extends ConsumerState<Setup> {
         }),
       ),
     ),
-    7 => CardBox(
+    8 => CardBox(
       Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -224,9 +234,9 @@ class _SetupState extends ConsumerState<Setup> {
             timeOnly: true,
           ),
           if (!ready)
-            const Text(
+            Text(
               'Pilih jam selesai yang berbeda.',
-              style: TextStyle(color: red),
+              style: TextStyle(color: context.red),
             ),
         ],
       ),
@@ -254,10 +264,10 @@ class _SetupState extends ConsumerState<Setup> {
           const Divider(height: 36),
           Row(
             children: [
-              const Expanded(child: Text('Strict Mode', style: heading)),
+              Expanded(child: Text('Strict Mode', style: heading)),
               GlassSwitch(
                 value: p.strict,
-                activeColor: blue,
+                activeColor: const Color(0xff34c759),
                 onChanged: (v) => setState(() => p.strict = v),
               ),
             ],
@@ -267,7 +277,7 @@ class _SetupState extends ConsumerState<Setup> {
             p.strict
                 ? 'Saat mencapai batas, tunggu 10 detik lalu tahan tombol selama 3 detik untuk lanjut.'
                 : 'Trade yang melewati batas tetap tercatat sebagai overtrade.',
-            style: hint,
+            style: context.hint,
           ),
         ],
       ),
@@ -275,7 +285,7 @@ class _SetupState extends ConsumerState<Setup> {
   };
   @override
   Widget build(BuildContext c) {
-    final finish = editing || step == 8;
+    final finish = editing || step == titles.length - 1;
     return PopScope(
       canPop: editing || step == 0,
       onPopInvokedWithResult: (didPop, result) {
@@ -298,14 +308,11 @@ class _SetupState extends ConsumerState<Setup> {
                           if (step > 0 || editing)
                             TextButton.icon(
                               onPressed: back,
-                              icon: const Icon(
-                                CupertinoIcons.chevron_left,
-                                size: 17,
-                              ),
-                              label: const Text('Kembali'),
+                              icon: Icon(CupertinoIcons.chevron_left, size: 17),
+                              label: Text('Kembali'),
                             )
                           else
-                            const Expanded(
+                            Expanded(
                               child: FittedBox(
                                 fit: BoxFit.scaleDown,
                                 alignment: Alignment.centerLeft,
@@ -328,7 +335,10 @@ class _SetupState extends ConsumerState<Setup> {
                             ),
                           if (step > 0 || editing) const Spacer(),
                           if (!editing)
-                            Roller('${two(step + 1)} / 09', style: hint),
+                            Roller(
+                              '${two(step + 1)} / ${titles.length}',
+                              style: c.hint,
+                            ),
                         ],
                       ),
                     ),
@@ -336,9 +346,9 @@ class _SetupState extends ConsumerState<Setup> {
                       Padding(
                         padding: const EdgeInsets.fromLTRB(24, 18, 24, 0),
                         child: GlassProgressIndicator.linear(
-                          value: (step + 1) / 9,
-                          color: blue,
-                          backgroundColor: const Color(0xffdfe4ee),
+                          value: (step + 1) / titles.length,
+                          color: c.blue,
+                          backgroundColor: c.tones.outlineVariant,
                           height: 5,
                         ),
                       ),
@@ -358,16 +368,24 @@ class _SetupState extends ConsumerState<Setup> {
                               Stack(
                                 alignment: Alignment.centerRight,
                                 children: [
-                                  if (MediaQuery.sizeOf(c).width > 352)
+                                  if (step != 0 &&
+                                      MediaQuery.sizeOf(c).width > 352)
                                     const Orb(size: 88),
                                   Padding(
-                                    padding: const EdgeInsets.only(right: 76),
+                                    padding: EdgeInsets.only(
+                                      right:
+                                          step == 0 ||
+                                              MediaQuery.sizeOf(c).width <= 352
+                                          ? 0
+                                          : 76,
+                                    ),
                                     child: Align(
                                       alignment: Alignment.centerLeft,
                                       child: Text(
                                         titles[step],
                                         style: titleStyle.copyWith(
-                                          fontSize: 30,
+                                          fontSize: step == 0 ? 34 : 30,
+                                          fontFamily: displayFont,
                                         ),
                                       ),
                                     ),
@@ -375,7 +393,7 @@ class _SetupState extends ConsumerState<Setup> {
                                 ],
                               ),
                               small,
-                              Text(subs[step], style: hint),
+                              Text(subs[step], style: c.hint),
                               const SizedBox(height: 30),
                               question(),
                               gap,
@@ -388,13 +406,13 @@ class _SetupState extends ConsumerState<Setup> {
                       padding: const EdgeInsets.fromLTRB(24, 8, 24, 18),
                       child: Column(
                         children: [
-                          if (step == 2 && !editing)
+                          if (step == 3 && !editing)
                             TextButton(
                               onPressed: advance,
-                              child: const Text('Lewati'),
+                              child: Text('Lewati'),
                             ),
                           if (step == 0 && !editing)
-                            const Padding(
+                            Padding(
                               padding: EdgeInsets.only(bottom: 20),
                               child: Row(
                                 mainAxisAlignment: MainAxisAlignment.center,
@@ -402,7 +420,7 @@ class _SetupState extends ConsumerState<Setup> {
                                   Icon(
                                     CupertinoIcons.lock_shield,
                                     size: 16,
-                                    color: muted,
+                                    color: c.muted,
                                   ),
                                   SizedBox(width: 6),
                                   Flexible(
@@ -410,7 +428,7 @@ class _SetupState extends ConsumerState<Setup> {
                                       'Data hanya tersimpan di perangkat ini',
                                       textAlign: TextAlign.center,
                                       style: TextStyle(
-                                        color: muted,
+                                        color: c.muted,
                                         fontSize: 12,
                                       ),
                                     ),
@@ -433,7 +451,9 @@ class _SetupState extends ConsumerState<Setup> {
                               Container(
                                 height: 56,
                                 decoration: BoxDecoration(
-                                  color: ready ? ink : const Color(0xff646f86),
+                                  color: ready
+                                      ? actionBlue
+                                      : const Color(0xff646f86),
                                   borderRadius: BorderRadius.circular(30),
                                 ),
                                 padding: const EdgeInsets.symmetric(
@@ -483,23 +503,31 @@ class ProfilePage extends ConsumerWidget {
         ListTile(
           dense: true,
           contentPadding: EdgeInsets.zero,
-          leading: Icon(icon, color: blue, size: 21),
+          leading: Container(
+            width: 32,
+            height: 32,
+            decoration: BoxDecoration(
+              color: c.blue.withValues(alpha: .13),
+              borderRadius: BorderRadius.circular(9),
+            ),
+            child: Icon(icon, color: c.blue, size: 19),
+          ),
           title: Text(
             title,
-            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w500),
+            style: TextStyle(fontSize: 15, fontWeight: FontWeight.w500),
           ),
           subtitle: value.isEmpty
               ? null
               : Text(
                   value,
-                  style: hint,
+                  style: c.hint,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                 ),
-          trailing: const Icon(
+          trailing: Icon(
             CupertinoIcons.chevron_right,
             size: 16,
-            color: muted,
+            color: c.muted,
           ),
           onTap: tap,
         );
@@ -512,11 +540,11 @@ class ProfilePage extends ConsumerWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text('Metode trading', style: heading),
+              Text('Metode trading', style: heading),
               small,
-              const Text(
+              Text(
                 'Ketuk metode untuk menghapusnya dari pilihan. Riwayat tetap tersimpan.',
-                style: hint,
+                style: c.hint,
               ),
               gap,
               chips(
@@ -535,7 +563,7 @@ class ProfilePage extends ConsumerWidget {
               gap,
               FilledButton(
                 onPressed: () => Navigator.pop(context, true),
-                child: const Text('Simpan'),
+                child: Text('Simpan'),
               ),
             ],
           ),
@@ -552,24 +580,26 @@ class ProfilePage extends ConsumerWidget {
     }
 
     return Screen('Profil', back: false, [
+      const ThemePicker(),
+      gap,
       CardBox(
         Column(
           children: [
-            Press(Avatar(p, radius: 42), onTap: () => edit(2)),
+            Press(Avatar(p, radius: 42), onTap: () => edit(3)),
             small,
             Text(p.name, style: heading, textAlign: TextAlign.center),
-            Text('@${p.username}', style: hint),
+            Text('@${p.username}', style: c.hint),
             const Divider(height: 28),
-            tile(CupertinoIcons.person, 'Nama lengkap', p.name, () => edit(0)),
-            tile(CupertinoIcons.at, 'Username', p.username, () => edit(1)),
-            tile(CupertinoIcons.photo, 'Foto profil', '', () => edit(2)),
+            tile(CupertinoIcons.person, 'Nama lengkap', p.name, () => edit(1)),
+            tile(CupertinoIcons.at, 'Username', p.username, () => edit(2)),
+            tile(CupertinoIcons.photo, 'Foto profil', '', () => edit(3)),
             tile(
               CupertinoIcons.chart_bar,
               'Pengalaman',
               p.level,
-              () => edit(3),
+              () => edit(4),
             ),
-            tile(CupertinoIcons.bolt, 'Gaya trading', p.style, () => edit(4)),
+            tile(CupertinoIcons.bolt, 'Gaya trading', p.style, () => edit(5)),
           ],
         ),
       ),
@@ -581,7 +611,7 @@ class ProfilePage extends ConsumerWidget {
               CupertinoIcons.star,
               'Instrumen',
               p.instruments.join(', '),
-              () => edit(5),
+              () => edit(6),
             ),
             tile(
               CupertinoIcons.square_grid_2x2,
@@ -593,19 +623,19 @@ class ProfilePage extends ConsumerWidget {
               CupertinoIcons.calendar,
               'Hari aktif',
               p.days.map((d) => weekdays[d - 1].substring(0, 3)).join(', '),
-              () => edit(6),
+              () => edit(7),
             ),
             tile(
               CupertinoIcons.clock,
               'Jam & zona waktu sesi',
               '${hour(p.start)} – ${hour(p.end)} · ${p.zone}',
-              () => edit(7),
+              () => edit(8),
             ),
             tile(
               CupertinoIcons.shield,
               'Aturan disiplin',
               '${p.limit} trade per hari · Strict Mode ${p.strict ? "aktif" : "nonaktif"}',
-              () => edit(8),
+              () => edit(9),
             ),
           ],
         ),
@@ -617,7 +647,7 @@ class ProfilePage extends ConsumerWidget {
           children: [
             Row(
               children: [
-                const Expanded(
+                Expanded(
                   child: Text(
                     'Pengingat hari Minggu',
                     style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
@@ -625,7 +655,7 @@ class ProfilePage extends ConsumerWidget {
                 ),
                 GlassSwitch(
                   value: p.reminder,
-                  activeColor: blue,
+                  activeColor: const Color(0xff34c759),
                   onChanged: (v) =>
                       attempt(c, () => store.save(p.copy()..reminder = v)),
                 ),
@@ -644,7 +674,7 @@ class ProfilePage extends ConsumerWidget {
             small,
             Text(
               'Zona waktu ${p.zone}. Di Android 13 atau lebih baru, buka Pengaturan → Aplikasi → Paperclip → Notifikasi jika izin tidak muncul.',
-              style: hint,
+              style: c.hint,
             ),
           ],
         ),
@@ -710,13 +740,13 @@ class Avatar extends StatelessWidget {
   @override
   Widget build(BuildContext context) => CircleAvatar(
     radius: radius,
-    backgroundColor: const Color(0xffe1eaff),
+    backgroundColor: context.blue.withValues(alpha: .13),
     foregroundImage: p.photo == null ? null : FileImage(File(p.photo!)),
     onForegroundImageError: p.photo == null ? null : (_, error) {},
     child: Text(
       p.name.characters.first.toUpperCase(),
       style: TextStyle(
-        color: blue,
+        color: context.blue,
         fontSize: radius * .85,
         fontWeight: FontWeight.w600,
       ),

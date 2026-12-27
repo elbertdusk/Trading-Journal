@@ -29,7 +29,7 @@ class _StatisticsState extends ConsumerState<Statistics> {
       Metrics(s),
       gap,
       ReviewLink(store.user.now),
-      ...groups(s),
+      ...groups(c, s),
     ]);
   }
 }
@@ -55,7 +55,7 @@ class _ChartState extends State<Chart> {
       Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Text('PnL kumulatif', style: hint),
+          Text('PnL kumulatif', style: c.hint),
           small,
           Roller(
             '${format(points.last, sign: true)} $unit',
@@ -67,11 +67,11 @@ class _ChartState extends State<Chart> {
           ],
           gap,
           if (trades.isEmpty)
-            const Padding(
+            Padding(
               padding: EdgeInsets.symmetric(vertical: 22),
               child: Text(
                 'Grafik akan muncul setelah trade pertama ditutup.',
-                style: hint,
+                style: c.hint,
               ),
             )
           else ...[
@@ -88,7 +88,7 @@ class _ChartState extends State<Chart> {
                   gridData: FlGridData(
                     drawVerticalLine: false,
                     getDrawingHorizontalLine: (_) =>
-                        const FlLine(color: pale, strokeWidth: 1),
+                        FlLine(color: c.pale, strokeWidth: 1),
                   ),
                   lineTouchData: LineTouchData(
                     touchTooltipData: LineTouchTooltipData(
@@ -98,7 +98,7 @@ class _ChartState extends State<Chart> {
                         final index = spot.x.round();
                         return LineTooltipItem(
                           '${index == 0 ? "Awal" : trades[index - 1].instrument}\n${format(spot.y, sign: true)} $unit',
-                          const TextStyle(
+                          TextStyle(
                             color: Colors.white,
                             fontWeight: FontWeight.w600,
                           ),
@@ -112,7 +112,7 @@ class _ChartState extends State<Chart> {
                         for (var i = 0; i < points.length; i++)
                           FlSpot(i.toDouble(), points[i]),
                       ],
-                      color: blue,
+                      color: c.blue,
                       barWidth: 2.6,
                       isStrokeCapRound: true,
                       dotData: FlDotData(show: points.length < 12),
@@ -133,9 +133,9 @@ class _ChartState extends State<Chart> {
             small,
             Row(
               children: [
-                const Text('Awal', style: hint),
+                Text('Awal', style: c.hint),
                 const Spacer(),
-                Roller('${trades.length} trade', style: hint),
+                Roller('${trades.length} trade', style: c.hint),
               ],
             ),
           ],
@@ -157,7 +157,7 @@ class Metrics extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 7),
       child: Row(
         children: [
-          Expanded(child: Text(name, style: hint)),
+          Expanded(child: Text(name, style: c.hint)),
           Flexible(
             child: Roller(
               result,
@@ -171,7 +171,7 @@ class Metrics extends StatelessWidget {
       Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('Ringkasan', style: heading),
+          Text('Ringkasan', style: heading),
           small,
           line('Trade ditutup', '${s.closed.length}'),
           line(
@@ -184,17 +184,17 @@ class Metrics extends StatelessWidget {
             line(
               'Net PnL · ${entry.key}',
               format(entry.value, sign: true),
-              color: entry.value < 0 ? red : green,
+              color: entry.value < 0 ? c.red : c.green,
             ),
           line('Net R', '${format(s.netR, sign: true)}R'),
-          line('Overtrade', '${s.over}', color: s.over > 0 ? red : null),
+          line('Overtrade', '${s.over}', color: s.over > 0 ? c.red : null),
         ],
       ),
     );
   }
 }
 
-List<Widget> groups(Stats stats) => [
+List<Widget> groups(BuildContext c, Stats stats) => [
   for (final (i, dimension) in dimensions.entries.indexed)
     Padding(
       padding: const EdgeInsets.only(top: 16),
@@ -207,7 +207,7 @@ List<Widget> groups(Stats stats) => [
               Text(dimension.value, style: heading),
               small,
               if (stats.closed.isEmpty)
-                const Text('Belum ada trade yang ditutup.', style: hint),
+                Text('Belum ada trade yang ditutup.', style: c.hint),
               for (final group in stats.breakdown(dimension.key).entries)
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 7),
@@ -219,9 +219,7 @@ List<Widget> groups(Stats stats) => [
                           Expanded(
                             child: Text(
                               group.key,
-                              style: const TextStyle(
-                                fontWeight: FontWeight.w600,
-                              ),
+                              style: TextStyle(fontWeight: FontWeight.w600),
                             ),
                           ),
                           Roller(
@@ -233,12 +231,12 @@ List<Widget> groups(Stats stats) => [
                       small,
                       Roller(
                         '${group.value.closed.length} trade  ·  Win rate ${rateOf(group.value)}',
-                        style: hint,
+                        style: c.hint,
                       ),
                       for (final e in group.value.totals.entries)
                         Roller(
                           '${format(e.value, sign: true)} ${e.key}',
-                          style: hint,
+                          style: c.hint,
                         ),
                     ],
                   ),
@@ -264,14 +262,14 @@ class ReviewLink extends ConsumerWidget {
               done
                   ? CupertinoIcons.checkmark_circle_fill
                   : CupertinoIcons.calendar,
-              color: blue,
+              color: c.blue,
             ),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
+                  Text(
                     'Review mingguan',
                     style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
                   ),
@@ -279,12 +277,12 @@ class ReviewLink extends ConsumerWidget {
                     done
                         ? 'Selesai · Lihat refleksi'
                         : 'Lihat hasil dan tulis refleksi',
-                    style: hint,
+                    style: c.hint,
                   ),
                 ],
               ),
             ),
-            const Icon(CupertinoIcons.arrow_right, size: 19),
+            Icon(CupertinoIcons.arrow_right, size: 19),
           ],
         ),
       ),
@@ -329,7 +327,7 @@ class _WeeklyReviewState extends ConsumerState<WeeklyReview> {
           IconButton(
             tooltip: 'Minggu sebelumnya',
             onPressed: () => move(-1),
-            icon: const Icon(CupertinoIcons.chevron_left),
+            icon: Icon(CupertinoIcons.chevron_left),
           ),
           Expanded(
             child: Text(
@@ -342,19 +340,19 @@ class _WeeklyReviewState extends ConsumerState<WeeklyReview> {
             onPressed: week.isBefore(monday(store.user.now))
                 ? () => move(1)
                 : null,
-            icon: const Icon(CupertinoIcons.chevron_right),
+            icon: Icon(CupertinoIcons.chevron_right),
           ),
         ],
       ),
       gap,
       Metrics(stats),
-      ...groups(stats),
+      ...groups(c, stats),
       gap,
       CardBox(
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Refleksi pribadi', style: heading),
+            Text('Refleksi pribadi', style: heading),
             small,
             field(
               text,

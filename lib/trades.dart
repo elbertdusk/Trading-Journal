@@ -76,7 +76,7 @@ class TradeCard extends ConsumerWidget {
   Widget build(BuildContext c, WidgetRef ref) {
     final store = ref.watch(journalProvider);
     final p = store.user;
-    final color = t.side == 'BUY' ? green : red;
+    final color = t.side == 'BUY' ? c.green : c.red;
     final content = CardBox(
       Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -109,7 +109,7 @@ class TradeCard extends ConsumerWidget {
                     ),
                     Text(
                       '${t.method} · ${t.rating}',
-                      style: hint,
+                      style: c.hint,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -135,11 +135,11 @@ class TradeCard extends ConsumerWidget {
                 ),
               ),
               if (!expanded)
-                const Padding(
+                Padding(
                   padding: EdgeInsets.only(left: 8),
                   child: Icon(
                     CupertinoIcons.chevron_right,
-                    color: muted,
+                    color: c.muted,
                     size: 15,
                   ),
                 ),
@@ -150,15 +150,15 @@ class TradeCard extends ConsumerWidget {
             spacing: 8,
             runSpacing: 4,
             children: [
-              Text(stamp(p.wall(t.time)), style: hint),
+              Text(stamp(p.wall(t.time)), style: c.hint),
               Text(
                 t.market.replaceAll('_', ' '),
-                style: hint.copyWith(fontSize: 12, height: 1.65),
+                style: c.hint.copyWith(fontSize: 12, height: 1.65),
               ),
               if (t.over)
-                const Text(
+                Text(
                   'Overtrade',
-                  style: TextStyle(color: red, fontWeight: FontWeight.w600),
+                  style: TextStyle(color: c.red, fontWeight: FontWeight.w600),
                 ),
             ],
           ),
@@ -176,17 +176,20 @@ class TradeCard extends ConsumerWidget {
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(label, style: hint),
+                      Text(label, style: c.hint),
                       Text(
                         price(value),
-                        style: const TextStyle(fontWeight: FontWeight.w600),
+                        style: TextStyle(fontWeight: FontWeight.w600),
                       ),
                     ],
                   ),
                 if (t.be)
-                  const Text(
+                  Text(
                     'BE aktif',
-                    style: TextStyle(color: green, fontWeight: FontWeight.w600),
+                    style: TextStyle(
+                      color: c.green,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
               ],
             )
@@ -197,7 +200,7 @@ class TradeCard extends ConsumerWidget {
                 Text(
                   t.result!,
                   style: TextStyle(
-                    color: t.pnl >= 0 ? green : red,
+                    color: t.pnl >= 0 ? c.green : c.red,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
@@ -209,7 +212,7 @@ class TradeCard extends ConsumerWidget {
             const Divider(height: 28),
             Text(
               'SL awal  ${price(t.initial)}    ·    Emosi  ${t.emotion}',
-              style: hint,
+              style: c.hint,
             ),
             if (t.note.isNotEmpty) ...[small, Text(t.note)],
           ],
@@ -263,15 +266,15 @@ class QuickActions extends ConsumerWidget {
                 message(c, 'Breakeven aktif. SL sama dengan harga entry.');
               }
             }),
-            child: const Text('Set BE'),
+            child: Text('Set BE'),
           ),
         TextButton(
           onPressed: () => sheet(c, EditTrade(t)),
-          child: const Text('Edit SL/TP'),
+          child: Text('Edit SL/TP'),
         ),
         TextButton(
           onPressed: () => sheet(c, TradeForm(trade: t), large: true),
-          child: const Text('Tutup trade'),
+          child: Text('Tutup trade'),
         ),
       ],
     );
@@ -361,7 +364,7 @@ class Detail extends ConsumerWidget {
             });
           }
         },
-        icon: const Icon(CupertinoIcons.trash, color: red),
+        icon: Icon(CupertinoIcons.trash, color: c.red),
       ),
       [
         TradeCard(t, expanded: true),
@@ -387,7 +390,7 @@ class Detail extends ConsumerWidget {
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('Eksekusi', style: heading),
+                Text('Eksekusi', style: heading),
                 small,
                 Text(
                   'Entry  ${price(t.entry)}    →    Exit  ${price(t.price("exit_price"))}',
@@ -395,12 +398,12 @@ class Detail extends ConsumerWidget {
                 small,
                 Text(
                   'SL  ${price(t.stop)}    ·    TP  ${price(t.target)}',
-                  style: hint,
+                  style: c.hint,
                 ),
                 small,
                 Text(
                   'Ditutup ${stamp(store.user.wall(t.exit))} · ${store.user.zone}',
-                  style: hint,
+                  style: c.hint,
                 ),
                 gap,
                 Text(
@@ -472,7 +475,7 @@ class _PhotoCompareViewState extends State<PhotoCompareView> {
                 Positioned.fill(
                   child: Align(
                     alignment: Alignment(fraction * 2 - 1, 0),
-                    child: Container(width: 2, color: blue),
+                    child: Container(width: 2, color: context.blue),
                   ),
                 ),
               ],
@@ -481,7 +484,7 @@ class _PhotoCompareViewState extends State<PhotoCompareView> {
               value: fraction,
               onChanged: (v) => setState(() => fraction = v),
             ),
-            const Text('Geser untuk membandingkan foto.', style: hint),
+            Text('Geser untuk membandingkan foto.', style: context.hint),
           ],
         ],
       ),
@@ -525,14 +528,14 @@ class _HistoryState extends ConsumerState<History> {
           children: [
             Row(
               children: [
-                const Expanded(child: Text('Filter riwayat', style: heading)),
+                Expanded(child: Text('Filter riwayat', style: heading)),
                 TextButton(
                   onPressed: () => update(() {
                     for (final s in draft.values) {
                       s.clear();
                     }
                   }),
-                  child: const Text('Atur ulang'),
+                  child: Text('Atur ulang'),
                 ),
               ],
             ),
@@ -565,7 +568,7 @@ class _HistoryState extends ConsumerState<History> {
               width: double.infinity,
               child: FilledButton(
                 onPressed: () => Navigator.pop(c, true),
-                child: const Text('Terapkan filter'),
+                child: Text('Terapkan filter'),
               ),
             ),
           ],
@@ -593,7 +596,7 @@ class _HistoryState extends ConsumerState<History> {
         builder: (_, anchor) => GlassButton(
           icon: Icon(
             CupertinoIcons.slider_horizontal_3,
-            color: filter.values.any((s) => s.isNotEmpty) ? blue : ink,
+            color: filter.values.any((s) => s.isNotEmpty) ? c.blue : c.ink,
           ),
           label: 'Filter',
           onTap: () => filters(anchor),
@@ -604,16 +607,18 @@ class _HistoryState extends ConsumerState<History> {
           controller: search,
           placeholder: 'Instrumen, metode, catatan',
           onChanged: (_) => setState(() {}),
-          prefixIcon: const Icon(CupertinoIcons.search, size: 20),
+          prefixIcon: Icon(CupertinoIcons.search, size: 20),
           surfaceStyle: GlassSurfaceStyle.solid,
-          color: Colors.white,
+          color: c.card,
+          textStyle: TextStyle(color: c.ink, fontFamily: appFont),
+          placeholderStyle: c.hint.copyWith(fontFamily: appFont),
         ),
         gap,
-        Roller('${items.length} trade', style: hint),
+        Roller('${items.length} trade', style: c.hint),
         small,
         TradeList(items),
         if (items.isEmpty)
-          const CardBox(Text('Tidak ada trade yang cocok.', style: hint)),
+          CardBox(Text('Tidak ada trade yang cocok.', style: c.hint)),
       ],
     );
   }

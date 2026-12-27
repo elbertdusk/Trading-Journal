@@ -56,6 +56,44 @@ Trade close(
 
 void main() {
   final date = DateTime.utc(2026, 12, 27, 5);
+  test('Jadwal sesi melewati Minggu tengah malam dan batas waktu tepat', () {
+    final p = profile()
+      ..days = [7]
+      ..start = 1320
+      ..end = 120;
+    final start = DateTime.utc(2026, 12, 27, 22),
+        end = DateTime.utc(2026, 12, 28, 2);
+    expect(sessionWindow(p, date), (active: false, boundary: start));
+    expect(sessionWindow(p, start), (active: true, boundary: end));
+    expect(sessionWindow(p, DateTime.utc(2026, 12, 28, 1)), (
+      active: true,
+      boundary: end,
+    ));
+    expect(sessionWindow(p, end), (
+      active: false,
+      boundary: start.add(const Duration(days: 7)),
+    ));
+  });
+  test(
+    'Kalender menandai hari entry dan exit, sekali untuk tanggal yang sama',
+    () {
+      final p = profile();
+      final a = close(
+        draft(date),
+        'WIN',
+        29,
+        'USD',
+        at: DateTime.utc(2026, 12, 27, 18),
+      );
+      final b = close(draft(date), 'LOSS', -5, 'IDR');
+      final journal = Journal(p, [a, b], []);
+      final days = activityDays(journal);
+      expect(days[day(date)], [a, b]);
+      expect(days[DateTime.utc(2026, 12, 28)], [a]);
+      expect(Stats.period(journal, date, 0).totals, {'IDR': -5});
+    },
+  );
+
   test('Batas sesi WIB dan pergantian hari', () {
     for (final (h, m, s) in [
       (4, 59, 3),

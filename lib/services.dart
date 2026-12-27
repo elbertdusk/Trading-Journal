@@ -3,6 +3,8 @@ import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
+// ignore: deprecated_member_use
+import 'package:flutter/material.dart' show ThemeMode;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/legacy.dart';
@@ -31,11 +33,39 @@ class JournalStore extends ChangeNotifier {
   Profile get user => data.profile!;
   final reminders = Reminders();
 
+  // These preferences belong to the device, independent of journal imports.
+  late final _prefs = SharedPreferencesAsync();
+  ThemeMode themeMode = ThemeMode.system;
+  bool privateHome = false;
+
+  Future<void> loadPreferences() async {
+    final name = await _prefs.getString('appearance');
+    themeMode =
+        ThemeMode.values.where((v) => v.name == name).firstOrNull ??
+        ThemeMode.system;
+    privateHome = await _prefs.getBool('private_home') ?? false;
+  }
+
+  Future<void> setTheme(ThemeMode value) async {
+    if (themeMode == value) return;
+    await _prefs.setString('appearance', value.name);
+    themeMode = value;
+    notifyListeners();
+  }
+
+  Future<void> togglePrivacy() async {
+    final value = !privateHome;
+    await _prefs.setBool('private_home', value);
+    privateHome = value;
+    notifyListeners();
+  }
+
   static Future<JournalStore> open() async {
     final directory = await getApplicationDocumentsDirectory();
     final db = JournalDb.local(directory);
     try {
       final store = JournalStore(db, directory, await db.load());
+      await store.loadPreferences();
       await store.syncFlag();
       return store;
     } catch (_) {
@@ -46,7 +76,7 @@ class JournalStore extends ChangeNotifier {
 
   Future<void> syncFlag() async {
     const key = 'has_completed_onboarding';
-    final prefs = SharedPreferencesAsync();
+    final prefs = _prefs;
     final complete = data.profile != null;
     if (await prefs.getBool(key) != complete) {
       await prefs.setBool(key, complete);
