@@ -4,7 +4,7 @@
     <application
         android:allowBackup="false"
         android:fullBackupContent="false"
-        android:label="Jurnal Trading"
+        android:label="Paperclip"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity
@@ -54,4 +54,3 @@
         </intent>
     </queries>
 </manifest>
-

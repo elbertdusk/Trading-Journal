@@ -1,10 +1,10 @@
-# Jurnal Trading
+# Paperclip
 
-Jurnal trading pribadi berbahasa Indonesia untuk Android dan iOS. Profil, posisi, dan refleksi mingguan disimpan dengan Drift dan SQLite di perangkat. Tidak perlu akun atau koneksi ke server. Ikon aplikasi menggunakan gambar biru yang disediakan untuk proyek ini.
+Jurnal trading pribadi berbahasa Indonesia untuk Android dan iOS. Profil, posisi, dan refleksi mingguan disimpan dengan Drift dan SQLite di perangkat. Tidak perlu akun atau koneksi ke server. Paperclip menggunakan logo transparan di dalam aplikasi dan logo berlatar hitam untuk ikon Android dan iOS. Saat aplikasi dibuka dari awal, animasi logo berjalan bersamaan dengan pembukaan database. Opsi Kurangi Gerakan di perangkat menggantinya dengan transisi singkat.
 
 ## Memasang di Android
 
-Buka [Actions](https://github.com/elbertdusk/Trading-Journal/actions), pilih proses **Android APK** yang berhasil pada cabang proyek, lalu unduh **jurnal-trading-android**. Ekstrak ZIP dan buka `app-release.apk` di Android. Artefak tersedia selama 30 hari. GitHub meminta pengguna masuk untuk mengunduh artefak.
+Buka [Actions](https://github.com/elbertdusk/Trading-Journal/actions), pilih proses **Android APK** yang berhasil pada cabang proyek, lalu unduh **paperclip-android**. Ekstrak ZIP dan buka `app-release.apk` di Android. Artefak tersedia selama 30 hari. GitHub meminta pengguna masuk untuk mengunduh artefak.
 
 APK ini untuk pemakaian pribadi. Workflow memakai kunci debug sementara milik runner untuk build release. Kunci dapat berbeda pada build berikutnya. Cadangkan JSON terlebih dahulu sebelum mencopot versi lama karena Android akan menghapus data lokal saat aplikasi dicopot. Gunakan kunci rilis tetap sebelum distribusi produksi.
 
@@ -14,7 +14,7 @@ APK ini untuk pemakaian pribadi. Workflow memakai kunci debug sementara milik ru
 2. Tekan **+** untuk posisi baru. Gunakan koma atau titik sebagai pemisah desimal tanpa pemisah ribuan. Pilih instrumen, arah, waktu, harga, metode, rating, dan emosi.
 3. Di Home, gunakan **Set BE**, **Edit SL/TP**, atau **Tutup trade**. Catatan berjalan dan foto dapat dilihat di detail trade. Geser pengatur perbandingan jika kedua foto tersedia.
 4. Buka **Riwayat** untuk mencari atau menyaring trade. Di **Statistik**, pilih periode dan satuan grafik. Buka review mingguan untuk menulis refleksi, termasuk untuk minggu sebelumnya.
-5. Di **Profil**, kelola jadwal, instrumen, metode, batas, dan pengingat Minggu. Jika izin tidak muncul di Android 13 atau lebih baru, buka Pengaturan → Aplikasi → Jurnal Trading → Notifikasi. Sistem dapat menunda notifikasi untuk menghemat baterai.
+5. Di **Profil**, kelola jadwal, instrumen, metode, batas, dan pengingat Minggu. Jika izin tidak muncul di Android 13 atau lebih baru, buka Pengaturan → Aplikasi → Paperclip → Notifikasi. Sistem dapat menunda notifikasi untuk menghemat baterai.
 
 ## Aturan perhitungan
 

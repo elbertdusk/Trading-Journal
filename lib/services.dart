@@ -34,9 +34,14 @@ class JournalStore extends ChangeNotifier {
   static Future<JournalStore> open() async {
     final directory = await getApplicationDocumentsDirectory();
     final db = JournalDb.local(directory);
-    final store = JournalStore(db, directory, await db.load());
-    await store.syncFlag();
-    return store;
+    try {
+      final store = JournalStore(db, directory, await db.load());
+      await store.syncFlag();
+      return store;
+    } catch (_) {
+      await db.close();
+      rethrow;
+    }
   }
 
   Future<void> syncFlag() async {
@@ -182,7 +187,7 @@ class Reminders {
                 ?.requestPermissions(alert: true, sound: true);
       if (granted != true) {
         throw const FormatException(
-          'Aktifkan izin notifikasi Jurnal Trading di pengaturan perangkat.',
+          'Aktifkan izin notifikasi Paperclip di pengaturan perangkat.',
         );
       }
     }

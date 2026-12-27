@@ -1,7 +1,7 @@
 name: jurnal_trading
 description: Jurnal trading pribadi untuk Android dan iOS, sepenuhnya lokal.
 publish_to: none
-version: 1.0.0+1
+version: 1.1.0+2
 
 environment:
   sdk: ">=3.10.0 <4.0.0"
@@ -39,13 +39,13 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   assets:
-    - assets/journal.webp
+    - assets/paperclip.png
 
 flutter_launcher_icons:
   android: true
   ios: true
-  image_path: assets/journal.webp
+  image_path: assets/paperclip_icon.png
   remove_alpha_ios: true
-  adaptive_icon_background: "#030B22"
-  adaptive_icon_foreground: assets/journal.webp
-  adaptive_icon_foreground_inset: 4
+  adaptive_icon_background: "#000000"
+  adaptive_icon_foreground: assets/paperclip_icon.png
+  adaptive_icon_foreground_inset: 14

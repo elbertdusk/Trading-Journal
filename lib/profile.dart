@@ -1,3 +1,4 @@
+import 'paperclip.dart';
 import 'ui.dart';
 
 class Setup extends ConsumerStatefulWidget {
@@ -314,7 +315,7 @@ class _SetupState extends ConsumerState<Setup> {
                                     Brand(),
                                     SizedBox(width: 10),
                                     Text(
-                                      'Jurnal Trading',
+                                      paperclipName,
                                       style: TextStyle(
                                         fontWeight: FontWeight.w600,
                                         fontSize: 16,
@@ -470,21 +471,6 @@ class _SetupState extends ConsumerState<Setup> {
       ),
     );
   }
-}
-
-class Brand extends StatelessWidget {
-  const Brand({super.key});
-  @override
-  Widget build(BuildContext context) => ClipRRect(
-    borderRadius: BorderRadius.circular(10),
-    child: SizedBox.square(
-      dimension: 36,
-      child: Transform.scale(
-        scale: 1.32,
-        child: Image.asset('assets/journal.webp'),
-      ),
-    ),
-  );
 }
 
 class ProfilePage extends ConsumerWidget {
@@ -657,7 +643,7 @@ class ProfilePage extends ConsumerWidget {
             ),
             small,
             Text(
-              'Zona waktu ${p.zone}. Di Android 13 atau lebih baru, buka Pengaturan → Aplikasi → Jurnal Trading → Notifikasi jika izin tidak muncul.',
+              'Zona waktu ${p.zone}. Di Android 13 atau lebih baru, buka Pengaturan → Aplikasi → Paperclip → Notifikasi jika izin tidak muncul.',
               style: hint,
             ),
           ],

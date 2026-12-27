@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter/services.dart';
 
+import 'paperclip.dart';
 import 'profile.dart';
 import 'statistics.dart';
 import 'trade_form.dart';
@@ -12,7 +13,7 @@ import 'ui.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await LiquidGlassWidgets.initialize();
-  SystemChrome.setSystemUIOverlayStyle(SystemUiOverlayStyle.dark);
+  SystemChrome.setSystemUIOverlayStyle(SystemUiOverlayStyle.light);
   runApp(
     LiquidGlassWidgets.wrap(
       theme: const GlassThemeData.ios27(),
@@ -24,48 +25,34 @@ Future<void> main() async {
 }
 
 class Bootstrap extends StatefulWidget {
-  const Bootstrap({super.key});
+  const Bootstrap({super.key, this.open = JournalStore.open});
+  final Future<JournalStore> Function() open;
+
   @override
   State<Bootstrap> createState() => _BootstrapState();
 }
 
 class _BootstrapState extends State<Bootstrap> {
-  late Future<JournalStore> opening = JournalStore.open();
+  late Future<JournalStore> opening = widget.open();
+
   @override
-  Widget build(BuildContext c) => FutureBuilder(
+  Widget build(BuildContext context) => FutureBuilder<JournalStore>(
     future: opening,
-    builder: (context, result) {
-      if (result.hasData) {
-        return ProviderScope(
-          overrides: [
-            journalProvider.overrideWith((ref) => result.requireData),
-          ],
-          child: const JournalApp(),
-        );
-      }
-      return MaterialApp(
-        debugShowCheckedModeBanner: false,
-        home: Scaffold(
-          body: Sky(
-            child: Center(
-              child: result.hasError
-                  ? Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Text('Jurnal belum bisa dibuka.'),
-                        TextButton(
-                          onPressed: () =>
-                              setState(() => opening = JournalStore.open()),
-                          child: const Text('Coba lagi'),
-                        ),
-                      ],
-                    )
-                  : const Orb(),
-            ),
-          ),
-        ),
-      );
-    },
+    builder: (context, result) => PaperclipLaunch(
+      ready: result.hasData,
+      failed: result.hasError && result.connectionState == ConnectionState.done,
+      retry: () => setState(() {
+        opening = widget.open();
+      }),
+      child: result.hasData
+          ? ProviderScope(
+              overrides: [
+                journalProvider.overrideWith((ref) => result.requireData),
+              ],
+              child: const JournalApp(),
+            )
+          : const SizedBox.shrink(),
+    ),
   );
 }
 
@@ -74,7 +61,7 @@ class JournalApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) => MaterialApp(
     debugShowCheckedModeBanner: false,
-    title: 'Jurnal Trading',
+    title: paperclipName,
     locale: const Locale('id', 'ID'),
     supportedLocales: const [Locale('id', 'ID')],
     // ignore: deprecated_member_use
