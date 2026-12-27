@@ -141,8 +141,9 @@ class _Device extends CustomPainter {
     canvas.clipRRect(screen);
     for (final dark in [false, true]) {
       if ((dark && mode == ThemeMode.light) ||
-          (!dark && mode == ThemeMode.dark))
+          (!dark && mode == ThemeMode.dark)) {
         continue;
+      }
       canvas.save();
       if (mode == ThemeMode.system) {
         canvas.clipRect(Rect.fromLTWH(dark ? 36 : 0, 0, 36, 130));

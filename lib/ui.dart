@@ -504,8 +504,9 @@ Future<void> attempt(BuildContext c, Future<void> Function() action) async {
 
 Future<T?> pushPage<T>(BuildContext c, Widget page) {
   final simple = reduced(c);
-  if (!simple)
+  if (!simple) {
     return Navigator.of(c).push<T>(CupertinoPageRoute<T>(builder: (_) => page));
+  }
   return Navigator.of(c).push<T>(
     PageRouteBuilder(
       transitionDuration: motion(c),
